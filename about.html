@@ -7,7 +7,7 @@
 <meta name="description" content="고려대학교 융합소프트웨어연구소 설립 취지, 소장 인사말 및 약력 안내.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/noto-serif-kr-titles.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261217b">
+<link rel="stylesheet" href="assets/style.css?v=20261217c">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -112,35 +112,28 @@
       <h2 class="h-section">주요 연구 과제</h2>
       <a class="more-link" href="research.html">전체 연구 분야</a>
     </div>
-    <div class="projects">
-      <article class="project">
-        <div class="project-mark"><img src="assets/img/project-xsailor.png" alt="xSailor 로고" loading="lazy"></div>
-        <div>
-          <h3><a href="research.html#xsailor">xSailor: 고성능 인공지능 연산 시스템</a></h3>
-          <p>대규모 딥러닝 학습 및 추론 연산의 자원 효율을 높이기 위해 GPU 클러스터 멀티플렉싱과 분산 학습용 네트워크 가속 기술을 연구합니다.</p>
-        </div>
-      </article>
-      <article class="project">
-        <div class="project-mark"><img src="assets/img/project-stella.png" alt="Stella 로고" loading="lazy"></div>
-        <div>
-          <h3><a href="research.html#stella">Stella: 컨테이너 기반 CPU 중심 네트워크 제어</a></h3>
-          <p>컨테이너 가상화 환경에서 CPU 자원 제어를 통해 네트워크 성능을 보장하고, Kubernetes 및 Hyperledger Fabric 워크로드의 성능 격리 기법을 개발합니다.</p>
-        </div>
-      </article>
-      <article class="project">
-        <div class="project-mark"><img src="assets/img/project-libera.png" alt="Libera 로고" loading="lazy"></div>
-        <div>
-          <h3><a href="research.html#libera">Libera: 프로그래머블 네트워크 가상화</a></h3>
-          <p>SDN 기반 네트워크 하이퍼바이저와 고성능 OS 커널 네트워크 스택 최적화를 통해 유연하고 확장성 높은 가상 네트워크 인프라를 구축합니다.</p>
-        </div>
-      </article>
-      <article class="project">
-        <div class="project-mark"><span class="wordmark">Xalute</span></div>
-        <div>
-          <h3><a href="research.html#xalute">Xalute: 웨어러블 기반 디지털 헬스케어</a></h3>
-          <p>웨어러블 디바이스와 임상 의료 데이터를 연계하여 일상 속 건강 모니터링과 의료 데이터 분석을 지원하는 디지털 헬스케어 플랫폼을 연구·개발합니다.</p>
-        </div>
-      </article>
+    <div class="research-map">
+      <nav class="foundations" aria-label="Xalute의 기반 연구">
+        <a href="research.html#xsailor">
+          <img src="assets/img/project-xsailor.png" alt="xSailor" width="1663" height="514">
+          <span>인공지능 연산</span>
+        </a>
+        <a href="research.html#stella">
+          <img src="assets/img/project-stella.png" alt="Stella" width="500" height="268">
+          <span>클라우드 자원 제어</span>
+        </a>
+        <a href="research.html#libera">
+          <img src="assets/img/project-libera.png" alt="Libera" width="550" height="190">
+          <span>네트워크 가상화</span>
+        </a>
+      </nav>
+      <svg class="convergence" viewBox="0 0 600 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M100 0 C100 48 300 14 300 70 M300 0 V70 M500 0 C500 48 300 14 300 70" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="platform">
+        <h3><a href="research.html#xalute"><span class="wordmark">Xalute</span> 디지털 헬스케어 플랫폼</a></h3>
+        <p>세 연구 과제의 기술을 결합해 웨어러블 기기의 생체 신호와 임상 데이터를 함께 분석합니다.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -166,6 +159,6 @@
     </div>
   </div>
 </footer>
-<script src="assets/main.js?v=20261217b"></script>
+<script src="assets/main.js?v=20261217c"></script>
 </body>
 </html>

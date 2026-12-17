@@ -22,6 +22,8 @@
     if (!e.target.closest(".site-header")) setMenu(false);
   });
 
+  const list = document.getElementById("pub-list");
+  if (!list) return;
   const pubs = window.ICSW_PUBLICATIONS || [];
   const kinds = {
     all: "전체", ic: "국제 학회", ij: "국제 저널", dc: "국내 학회",
@@ -47,21 +49,6 @@
     return a;
   }
 
-  const latest = document.getElementById("latest-list");
-  if (latest) {
-    pubs.filter(p => p.c === "ic" || p.c === "ij").slice(0, 5).forEach(p => {
-      const li = el("li");
-      const heading = el("h3");
-      heading.append(title(p));
-      const details = el("div");
-      details.append(heading, el("p", "venue", p.v));
-      li.append(el("span", "date", date(p)), details);
-      latest.append(li);
-    });
-  }
-
-  const list = document.getElementById("pub-list");
-  if (!list) return;
   const filters = document.getElementById("pub-filters");
   const search = document.getElementById("pub-search");
   const year = document.getElementById("pub-year");
