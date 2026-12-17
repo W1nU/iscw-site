@@ -1,172 +1,134 @@
 (function () {
   "use strict";
 
-  // ----- Mobile navigation -----
-  var toggle = document.querySelector(".nav-toggle");
-  var nav = document.getElementById("site-nav");
-  if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) toggle.click();
-    });
+  const toggle = document.querySelector(".nav-toggle");
+  const nav = document.getElementById("site-nav");
+  function setMenu(open) {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
   }
+  toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("is-open")) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!toggle.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!e.target.closest(".site-header")) setMenu(false);
+  });
 
-  var PUBS = window.ICSW_PUBLICATIONS || [];
-  var KIND = {
-    ic: "국제 학회",
-    ij: "국제 저널",
-    dc: "국내 학회",
-    dj: "국내 저널",
-    pi: "국제 특허",
-    pd: "국내 특허"
+  const pubs = window.ICSW_PUBLICATIONS || [];
+  const kinds = {
+    all: "전체", ic: "국제 학회", ij: "국제 저널", dc: "국내 학회",
+    dj: "국내 저널", pi: "국제 특허", pd: "국내 특허"
   };
-  var STATUS = { reg: "등록", pend: "출원" };
+  const stages = { reg: "등록", pend: "출원" };
 
   function el(tag, cls, text) {
-    var n = document.createElement(tag);
+    const n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
+    if (text) n.textContent = text;
     return n;
   }
-  function ym(p) {
-    return p.m ? p.y + "." + (p.m < 10 ? "0" : "") + p.m : String(p.y);
+  function date(p) {
+    return p.m ? p.y + "." + String(p.m).padStart(2, "0") : String(p.y);
+  }
+  function title(p) {
+    if (!p.l) return document.createTextNode(p.t);
+    const a = el("a", null, p.t);
+    a.href = p.l;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
   }
 
-  // ----- Home: recent selected international publications -----
-  var latest = document.getElementById("latest-list");
+  const latest = document.getElementById("latest-list");
   if (latest) {
-    PUBS.filter(function (p) { return p.c === "ic" || p.c === "ij"; })
-      .slice(0, 5)
-      .forEach(function (p) {
-        var li = el("li");
-        li.appendChild(el("div", "venue", p.v + " · " + ym(p)));
-        var titleBox = el("div", "title");
-        if (p.l) {
-          var link = el("a", null, p.t);
-          link.href = p.l;
-          link.target = "_blank";
-          link.rel = "noopener";
-          titleBox.appendChild(link);
-        } else {
-          titleBox.textContent = p.t;
-        }
-        li.appendChild(titleBox);
-        latest.appendChild(li);
-      });
+    pubs.filter(p => p.c === "ic" || p.c === "ij").slice(0, 5).forEach(p => {
+      const li = el("li");
+      const heading = el("h3");
+      heading.append(title(p));
+      const details = el("div");
+      details.append(heading, el("p", "venue", p.v));
+      li.append(el("span", "date", date(p)), details);
+      latest.append(li);
+    });
   }
 
-  // ----- Publications page -----
-  var list = document.getElementById("pub-list");
+  const list = document.getElementById("pub-list");
   if (!list) return;
-  var chips = document.getElementById("pub-chips");
-  var search = document.getElementById("pub-search");
-  var status = document.getElementById("pub-status");
-  var state = { kind: "all", q: "" };
+  const filters = document.getElementById("pub-filters");
+  const search = document.getElementById("pub-search");
+  const year = document.getElementById("pub-year");
+  const status = document.getElementById("pub-status");
+  let kind = "all";
 
-  var counts = { all: PUBS.length };
-  PUBS.forEach(function (p) { counts[p.c] = (counts[p.c] || 0) + 1; });
-
-  [
-    ["all", "전체"],
-    ["ic", KIND.ic],
-    ["ij", KIND.ij],
-    ["dc", KIND.dc],
-    ["dj", KIND.dj],
-    ["pi", KIND.pi],
-    ["pd", KIND.pd]
-  ].forEach(function (k) {
-    var b = el("button", "chip");
-    b.type = "button";
-    b.dataset.kind = k[0];
-    b.setAttribute("aria-pressed", String(k[0] === state.kind));
-    b.appendChild(document.createTextNode(k[1]));
-    b.appendChild(el("b", null, String(counts[k[0]] || 0)));
-    chips.appendChild(b);
-  });
-
-  chips.addEventListener("click", function (e) {
-    var b = e.target.closest(".chip");
-    if (!b) return;
-    state.kind = b.dataset.kind;
-    chips.querySelectorAll(".chip").forEach(function (c) {
-      c.setAttribute("aria-pressed", String(c === b));
+  for (const y of new Set(pubs.map(p => p.y))) year.add(new Option(y + "년", y));
+  for (const [key, label] of Object.entries(kinds)) {
+    const button = el("button", null, label);
+    button.type = "button";
+    button.dataset.kind = key;
+    button.addEventListener("click", () => {
+      if (document.querySelector(".page-head").getBoundingClientRect().bottom < 0) window.scrollTo(0, 0);
+      kind = key;
+      render();
     });
-    render();
-  });
-
-  search.addEventListener("input", function () {
-    state.q = search.value.trim().toLowerCase();
-    render();
-  });
+    filters.append(button);
+  }
+  year.addEventListener("change", render);
+  search.addEventListener("input", render);
 
   function render() {
-    var rows = PUBS.filter(function (p) {
-      if (state.kind !== "all" && p.c !== state.kind) return false;
-      if (!state.q) return true;
-      var statusText = p.s ? (STATUS[p.s] + " " + (p.s === "pend" ? "심사 중" : "")) : "";
-      var hay = (p.t + " " + (p.a || "") + " " + (p.v || "") + " " + (p.x || "") + " " + statusText).toLowerCase();
-      return hay.indexOf(state.q) !== -1;
-    });
-
-    list.textContent = "";
-    var isFiltered = state.kind !== "all" || state.q !== "";
-    status.innerHTML = (isFiltered ? "조건 일치 " : "전체 실적 ") + "<strong>" + rows.length + "건</strong>";
-
-    if (!rows.length) {
-      var empty = el("div", "empty-box");
-      empty.appendChild(el("strong", null, "일치하는 실적이 없습니다."));
-      empty.appendChild(document.createTextNode("다른 검색어를 입력하거나 분류 필터를 변경해 주세요."));
-      list.appendChild(empty);
-      return;
+    for (const b of filters.children) b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
+    const fragment = document.createDocumentFragment();
+    const term = search.value.trim().toLowerCase();
+    let currentYear, column;
+    for (const p of pubs) {
+      if (year.value && String(p.y) !== year.value) continue;
+      if (kind !== "all" && kind !== p.c && kind !== p.also) continue;
+      const stage = stages[p.s] || "";
+      const detail = [p.v, p.x, p.filed && "출원 " + p.filed].filter(Boolean).join(" · ");
+      const type = p.also ? kinds[p.c] + " · " + kinds[p.also] : [kinds[p.c], stage].join(" ").trim();
+      if (term && ![p.t, p.a, detail, type, p.l, date(p)].join(" ").toLowerCase().includes(term)) continue;
+      if (currentYear !== p.y) {
+        currentYear = p.y;
+        const section = el("section", "year-block");
+        section.id = "y" + p.y;
+        column = el("div", "entries");
+        section.append(el("h2", null, String(p.y)), column);
+        fragment.append(section);
+      }
+      const article = el("article", "pub");
+      const heading = el("h3");
+      heading.append(title(p));
+      const body = el("div");
+      body.append(heading);
+      if (p.a) body.append(el("p", "authors", p.a));
+      if (detail) body.append(el("p", "venue", detail));
+      const meta = el("div", "meta");
+      meta.append(el("span", null, type), el("span", "date", date(p)));
+      article.append(meta, body);
+      column.append(article);
     }
-
-    var byYear = {};
-    var years = [];
-    rows.forEach(function (p) {
-      if (!byYear[p.y]) { byYear[p.y] = []; years.push(p.y); }
-      byYear[p.y].push(p);
-    });
-
-    years.forEach(function (y) {
-      var block = el("section", "year-block");
-      block.id = "y" + y;
-      var h = el("h2", null, String(y));
-      h.appendChild(el("span", null, byYear[y].length + "편"));
-      block.appendChild(h);
-
-      var col = el("div");
-      byYear[y].forEach(function (p) {
-        var art = el("article", "pub");
-        var meta = el("div", "meta");
-        meta.appendChild(el("span", "kind", KIND[p.c]));
-        if (p.s) meta.appendChild(el("span", "badge " + p.s, STATUS[p.s]));
-        meta.appendChild(el("span", null, ym(p)));
-        art.appendChild(meta);
-
-        var h3 = el("h3");
-        if (p.l) {
-          var a = el("a", null, p.t);
-          a.href = p.l;
-          a.target = "_blank";
-          a.rel = "noopener";
-          h3.appendChild(a);
-        } else {
-          h3.textContent = p.t;
-        }
-        art.appendChild(h3);
-
-        if (p.a) art.appendChild(el("div", "authors", p.a));
-        var line = [p.v, p.x].filter(Boolean).join(", ");
-        if (line) art.appendChild(el("div", "venue", line));
-        col.appendChild(art);
+    if (!column) {
+      const empty = el("div", "empty-box");
+      const reset = el("button", "btn", "검색 조건 초기화");
+      reset.addEventListener("click", () => {
+        kind = "all";
+        search.value = year.value = "";
+        render();
+        search.focus();
       });
-      block.appendChild(col);
-      list.appendChild(block);
-    });
+      empty.append(el("p", null, "조건에 맞는 논문이나 특허가 없습니다."), reset);
+      fragment.append(empty);
+    }
+    list.replaceChildren(fragment);
+    status.textContent = column ? "목록을 갱신했습니다." : "검색 결과가 없습니다.";
   }
   render();
 })();
